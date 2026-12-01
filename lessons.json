@@ -1,128 +1,212 @@
 ﻿[
   [
-    "Notice pressure",
-    "Recall one low-pressure moment and one tense moment. Name one difference in the setting or pace. Choose a small change you can ask for next time.",
-    "दबाव पहचानें",
-    "एक सहज पल और एक तनाव वाला पल याद करें। जगह या गति में एक अंतर पहचानें। अगली बार के लिए एक छोटा बदलाव चुनें।"
+    "Find one sensation",
+    "Hold a cup at a comfortable temperature. Notice its weight, surface and warmth.",
+    "Choose one detail. When your attention drifts, return to that detail once.",
+    "What helped you return?",
+    "एक अनुभूति चुनें",
+    "आरामदायक तापमान वाला कप पकड़ें। उसका वज़न, सतह और तापमान महसूस करें।",
+    "एक बात चुनें। ध्यान भटके तो उसी अनुभूति पर एक बार लौटें।",
+    "लौटने में किससे मदद मिली?"
   ],
   [
-    "Find a comfortable breath",
-    "Sit with your feet supported. Follow three natural breaths. Let the next exhale be gentle. If focusing on breathing feels uncomfortable, look around the room instead.",
-    "सहज साँस",
-    "पैर टिकाकर बैठें। तीन सामान्य साँसों पर ध्यान दें। अगली साँस धीरे छोड़ें। असहज लगे तो कमरे की ओर ध्यान दें।"
+    "Notice the checking habit",
+    "Recall an ordinary moment when you wondered how you were doing. Name the question you asked yourself.",
+    "Rest your hand on your sleeve. Shift attention from the question to the fabric. Practise the shift twice.",
+    "What sign told you that you were checking?",
+    "खुद को परखना पहचानें",
+    "कोई साधारण पल याद करें जब आपने सोचा कि आप कैसा कर रहे हैं। मन में आया सवाल पहचानें।",
+    "हाथ आस्तीन पर रखें। सवाल से कपड़े की बनावट पर ध्यान लाएँ। दो बार आज़माएँ।",
+    "किस संकेत से पता चला कि आप खुद को परख रहे थे?"
   ],
   [
-    "Spot a prediction",
-    "Recall a worried thought. Say “I am noticing the thought that…” before it. What do you actually know about this moment?",
-    "अनुमान पहचानें",
-    "चिंता वाला विचार याद करें। उसके पहले कहें “मेरे मन में यह विचार आ रहा है कि…”। इस पल के बारे में आप सचमुच क्या जानते हैं?"
+    "Breathe comfortably",
+    "Sit with your back supported. Let your breath settle naturally.",
+    "Follow a few gentle breaths. Count only if comfortable. If you feel dizzy, stop and breathe normally.",
+    "Did counting or simply noticing feel easier?",
+    "सहज साँस लें",
+    "पीठ टिकाकर बैठें। साँस को अपनी लय में आने दें।",
+    "कुछ सहज साँसों पर ध्यान दें। गिनना अच्छा लगे तभी गिनें। चक्कर आए तो रुककर सामान्य साँस लें।",
+    "गिनना या बस ध्यान देना, क्या सहज लगा?"
   ],
   [
-    "Release tension",
-    "Notice your jaw, hands and shoulders in turn. Allow each to soften if comfortable. Find a resting position you could return to during a pause.",
-    "तनाव पहचानें",
-    "जबड़े, हाथों और कंधों पर बारी-बारी ध्यान दें। सहज लगे तो उन्हें ढीला छोड़ें। आराम की एक मुद्रा चुनें।"
+    "Catch a prediction",
+    "Recall a moment you felt pressure. Finish the sentence “I was afraid that…” in your head.",
+    "Separate one thing you observed from one thing you predicted. Try saying each in your own words.",
+    "Which part is still unknown?",
+    "आशंका पहचानें",
+    "दबाव का एक पल याद करें। मन में वाक्य पूरा करें “मुझे डर था कि…”।",
+    "जो देखा और जिसका अनुमान लगाया, उन्हें अलग करके अपने शब्दों में कहें।",
+    "कौन सी बात अभी पता नहीं है?"
   ],
   [
-    "Choose kinder words",
-    "Write down what you might say to a friend feeling judged. Read it back as if you were speaking to yourself. Keep one phrase for later.",
-    "नरम शब्द चुनें",
-    "सोचें कि आलोचना महसूस कर रहे दोस्त से क्या कहेंगे। वही बात खुद से कहें। एक वाक्य याद रखें।"
+    "Recognise a body cue",
+    "Notice where you feel effort while sitting, perhaps your hands or shoulders.",
+    "Let one area rest more comfortably. Notice whether your attention changes. You can leave the sensation as it is.",
+    "Which cue might remind you to pause?",
+    "शरीर का संकेत",
+    "बैठे हुए ध्यान दें कि कहाँ खिंचाव है, जैसे हाथों या कंधों में।",
+    "एक हिस्से को आराम से टिकाएँ। ध्यान में बदलाव देखें। अनुभूति जैसी है वैसी भी रहने दें।",
+    "कौन सा संकेत विराम याद दिला सकता है?"
   ],
   [
-    "Ask for a pause",
-    "Practise saying “I would like to slow down for a moment.” Say it aloud privately. Choose a version that sounds natural in your own voice.",
-    "विराम माँगें",
-    "अकेले में कहें “मैं थोड़ी देर आराम करना चाहता हूँ।” अपने लिए सहज शब्द चुनें और दोहराएँ।"
+    "Find words for a pause",
+    "Alone, say “I like being close to you. Can we slow down?”",
+    "Try it again in the language you usually speak. Change any words that feel borrowed.",
+    "Which words sound like you?",
+    "विराम के लिए शब्द",
+    "अकेले कहें “मुझे तुम्हारे करीब रहना अच्छा लगता है। क्या हम थोड़ा धीमे चलें?”",
+    "अपनी रोज़ की भाषा में दोहराएँ। जो शब्द अपने न लगें उन्हें बदलें।",
+    "कौन से शब्द आपके अपने लगे?"
   ],
   [
-    "Review your week",
-    "Recall one practice you tried. What felt easier, and what felt awkward? Pick one practice to repeat next week, even if you only have one minute.",
-    "सप्ताह पर विचार",
-    "एक आज़माया हुआ अभ्यास याद करें। क्या सहज लगा और क्या कठिन था? अगले सप्ताह दोहराने के लिए एक अभ्यास चुनें।"
-  ],
-  [
-    "Notice your surroundings",
-    "Name three colours in the room and two sounds. Rest your attention on one neutral detail for a few breaths. Notice what draws you back.",
-    "आसपास पर ध्यान दें",
-    "कमरे के तीन रंग और दो आवाज़ें पहचानें। कुछ साँसों तक किसी सामान्य चीज़ पर ध्यान दें। देखें कि ध्यान कब लौटता है।"
-  ],
-  [
-    "Explore texture",
-    "Hold a familiar object. Notice its temperature, weight and surface. If your mind starts evaluating how well you are doing, return to just one sensation.",
-    "बनावट महसूस करें",
-    "कोई परिचित चीज़ हाथ में लें। तापमान, वज़न और सतह महसूस करें। अपना प्रदर्शन आँकने लगें तो एक अनुभूति पर लौटें।"
-  ],
-  [
-    "Set a boundary",
-    "Finish two sentences privately: “Today I feel comfortable with…” and “Today I would rather skip…”. You can change either answer at any point.",
-    "सीमा तय करें",
-    "दो वाक्य पूरे करें। “आज मैं इसके साथ सहज हूँ…” और “आज मैं इसे छोड़ना चाहूँगा…”। आप कभी भी अपना जवाब बदल सकते हैं।"
-  ],
-  [
-    "Slow the pace",
-    "During an ordinary activity such as washing your hands, slow down for ten seconds. Notice one detail you usually miss. Practise returning to a comfortable pace.",
-    "गति धीमी करें",
-    "हाथ धोते समय दस सेकंड गति धीमी करें। एक ऐसी बात पर ध्यान दें जो अक्सर छूट जाती है। फिर अपनी सहज गति अपनाएँ।"
-  ],
-  [
-    "Welcome distraction",
-    "Choose a sound to listen to for one minute. Whenever attention wanders, quietly say “thinking” and return. Count each return as part of the exercise.",
-    "भटकते ध्यान को लौटाएँ",
-    "एक मिनट कोई आवाज़ सुनें। ध्यान भटके तो मन में कहें “एक विचार” और फिर आवाज़ पर लौटें। हर बार लौटना अभ्यास का हिस्सा है।"
-  ],
-  [
-    "Plan comfortable closeness",
-    "List two ways of being close that you enjoy, such as talking or holding hands. Invite your partner to choose one, with room for either person to decline.",
-    "सहज साथ चुनें",
-    "साथ रहने के दो पसंदीदा तरीके सोचें, जैसे बात करना या हाथ पकड़ना। साथी को एक चुनने दें। दोनों मना भी कर सकते हैं।"
-  ],
-  [
-    "Find your anchor",
-    "Try a minute each of noticing sound, texture and breath. Which felt easiest to return to? Choose that cue for the coming week.",
+    "Choose your anchor",
+    "Try noticing the floor beneath your feet, then the texture of your sleeve.",
+    "Choose the easier sensation. Let your attention wander and practise returning to it once.",
+    "Where could you practise this tomorrow?",
     "अपना संकेत चुनें",
-    "एक-एक मिनट आवाज़, बनावट और साँस पर ध्यान दें। किस पर लौटना सहज था? अगले सप्ताह के लिए वही संकेत चुनें।"
+    "पैरों के नीचे ज़मीन और फिर आस्तीन की बनावट महसूस करें।",
+    "जो आसान लगे उसे चुनें। ध्यान भटके तो एक बार उसी पर लौटें।",
+    "कल इसे कहाँ आज़मा सकते हैं?"
   ],
   [
-    "Open a conversation",
-    "Choose a relaxed moment outside intimacy. Ask whether your partner has time to talk. Share one thing that helps you feel connected and listen to their answer.",
-    "बात शुरू करें",
-    "अंतरंगता से अलग एक शांत समय चुनें। पूछें कि क्या साथी के पास बात का समय है। जुड़ाव देने वाली एक बात साझा करें और जवाब सुनें।"
+    "Check the evidence",
+    "Choose one recurring worry, such as “My partner will think I am uninterested.”",
+    "Ask what your partner actually said and what you are guessing. Leave room for an answer you do not yet know.",
+    "What might you ask instead of guessing?",
+    "अनुमान जाँचें",
+    "एक चिंता चुनें, जैसे “साथी सोचेंगे कि मेरी रुचि नहीं है।”",
+    "सोचें कि साथी ने सच में क्या कहा और क्या आपका अनुमान है। अनजान बात को खुला छोड़ें।",
+    "अनुमान लगाने की जगह क्या पूछ सकते हैं?"
   ],
   [
-    "Listen without solving",
-    "Invite your partner to share a preference. Repeat what you heard in your own words and ask whether you understood. Switch roles if you both wish.",
-    "ध्यान से सुनें",
-    "साथी से एक पसंद बताने को कहें। उनकी बात अपने शब्दों में दोहराएँ और पूछें कि क्या आपने सही समझा। चाहें तो भूमिकाएँ बदलें।"
+    "Write a believable reply",
+    "Recall yesterday’s worry. Imagine a friend telling you the same thing.",
+    "Say one kind, realistic sentence back. Try “I can explain how I feel and ask what works for us.” Adjust it until it feels honest.",
+    "Which part can you act on?",
+    "भरोसेमंद जवाब",
+    "कल की चिंता याद करें। कल्पना करें कि दोस्त यही बात कह रहा है।",
+    "एक दयालु और सच्चा जवाब दें। जैसे “मैं अपनी भावना बताकर पूछ सकता हूँ कि हम क्या चाहेंगे।” इसे अपने शब्दों में कहें।",
+    "किस हिस्से पर अमल कर सकते हैं?"
   ],
   [
-    "Agree on a check-in",
-    "Choose a simple question together, such as “How does this pace feel?” Practise asking, listening and accepting a request to change or stop.",
-    "सहजता पूछें",
-    "मिलकर एक सवाल चुनें, जैसे “यह गति कैसी लग रही है?” पूछने, सुनने और बदलाव या रुकने की बात स्वीकारने का अभ्यास करें।"
+    "Return after a distraction",
+    "Hold an ordinary object and attend to one physical detail.",
+    "When an unrelated thought appears, quietly name it “a thought” and return to the detail. Repeat when it happens naturally.",
+    "What was the return like the second time?",
+    "ध्यान फिर लौटाएँ",
+    "हाथ में कोई सामान्य वस्तु लें और उसकी एक खासियत महसूस करें।",
+    "दूसरा विचार आए तो उसे मन में “एक विचार” कहें और अनुभूति पर लौटें। स्वाभाविक रूप से फिर हो तो दोहराएँ।",
+    "दूसरी बार लौटना कैसा लगा?"
   ],
   [
-    "Make space for affection",
-    "Suggest one shared activity you both enjoy with no expectation of what follows. Afterwards each name one detail you appreciated, if you wish.",
-    "स्नेह के लिए समय",
-    "मिलकर कोई पसंदीदा गतिविधि चुनें। आगे कुछ होने की उम्मीद न रखें। बाद में चाहें तो एक अच्छी लगी बात साझा करें।"
+    "Plan for a tense moment",
+    "Imagine noticing pressure while close to someone. Choose one body cue that would tell you to pause.",
+    "Rehearse a short sequence: feel your feet, take a comfortable breath, then speak your pause phrase.",
+    "Which step feels easiest to remember?",
+    "दबाव के पल की तैयारी",
+    "किसी के करीब रहते हुए दबाव का एक पल सोचें। विराम लेने का एक शारीरिक संकेत चुनें।",
+    "पैर महसूस करें, एक सहज साँस लें, फिर विराम वाला वाक्य कहें।",
+    "कौन सा कदम याद रखना आसान है?"
   ],
   [
-    "Respond to a difficult moment",
-    "Imagine feeling pressure again. Rehearse three actions: pause, name how you feel, and ask what would feel comfortable for both of you.",
-    "कठिन पल में प्रतिक्रिया",
-    "कल्पना करें कि फिर दबाव महसूस हुआ। रुकने, अपनी भावना बताने और दोनों की सहजता पूछने का अभ्यास करें।"
+    "Name a preference",
+    "Finish “I feel more comfortable when…” and “Today I would rather skip…”.",
+    "Say each aloud privately. Practise changing your mind with “Actually, I would like to stop here.”",
+    "Which preference would you like to share?",
+    "अपनी पसंद पहचानें",
+    "“मुझे सहज लगता है जब…” और “आज मैं इसे छोड़ना चाहूँगा…” पूरे करें।",
+    "अकेले दोनों कहें। राय बदलना भी आज़माएँ: “अब मैं यहीं रुकना चाहूँगा।”",
+    "कौन सी पसंद साझा करना चाहेंगे?"
   ],
   [
-    "Build a personal routine",
-    "Pick one grounding cue and one phrase for your partner. Practise them together privately. Choose a time to revisit them when you feel relaxed.",
-    "अपनी दिनचर्या बनाएँ",
-    "ध्यान लौटाने का एक संकेत और साथी से कहने का एक वाक्य चुनें। अकेले उनका अभ्यास करें। शांत समय में दोहराने का समय तय करें।"
+    "Practise before closeness",
+    "Choose a quiet moment without any plans afterwards. Sit comfortably and notice three gentle breaths.",
+    "Feel one point of contact with the chair. Ask yourself whether you want company, a conversation or time alone.",
+    "What would feel comfortable right now?",
+    "करीब आने से पहले",
+    "ऐसा शांत समय चुनें जिसके बाद कुछ करना ज़रूरी न हो। बैठकर तीन सहज साँसें महसूस करें।",
+    "कुर्सी के स्पर्श पर ध्यान दें। पूछें कि अभी साथ, बातचीत या अकेला समय क्या चाहेंगे।",
+    "इस पल क्या सहज लगेगा?"
+  ],
+  [
+    "Keep one useful response",
+    "Recall a worry that showed up this week. Try responding first with a balanced sentence, then with attention to a sensation.",
+    "Choose the response that felt more usable. Rehearse it once in a familiar setting.",
+    "When might you use it again?",
+    "एक तरीका चुनें",
+    "इस सप्ताह की एक चिंता याद करें। पहले संतुलित वाक्य कहें, फिर किसी अनुभूति पर ध्यान दें।",
+    "जो तरीका अपनाना आसान लगा उसे चुनें। परिचित जगह पर एक बार अभ्यास करें।",
+    "इसे फिर कब आज़माएँगे?"
+  ],
+  [
+    "Ask about comfort",
+    "With a willing partner, choose a calm moment. Each finish “I feel close when…”. Listen before answering.",
+    "Alone, rehearse your own answer and a question you would feel comfortable asking later.",
+    "What did you learn or want to ask?",
+    "सहजता पर बात करें",
+    "यदि साथी चाहें तो शांत समय चुनें। बारी-बारी कहें “मुझे करीब महसूस होता है जब…”। जवाब से पहले सुनें।",
+    "अकेले अपने जवाब और बाद में पूछने योग्य एक सवाल का अभ्यास करें।",
+    "क्या सीखा या पूछना चाहेंगे?"
+  ],
+  [
+    "Try pressure-free touch",
+    "If both adults want to, agree on hand or forearm contact and agree to end there. Either person may stop at any time.",
+    "Take turns noticing temperature or pressure. Alone, explore the texture of a towel against your palm instead.",
+    "Which sensation was easiest to notice?",
+    "बिना दबाव का स्पर्श",
+    "दोनों वयस्क चाहें तो हाथ या बाँह छूने पर सहमति लें और तय करें कि अभ्यास वहीं खत्म होगा। कोई भी कभी भी रुक सकता है।",
+    "बारी-बारी तापमान या दबाव महसूस करें। अकेले हथेली पर तौलिये की बनावट महसूस करें।",
+    "कौन सी अनुभूति पहचानना आसान था?"
+  ],
+  [
+    "Give a small piece of feedback",
+    "If both want to repeat yesterday’s activity, practise asking for one change, such as a lighter touch or a pause. Accept the answer immediately.",
+    "Alone, try two phrases aloud: “A little lighter, please” and “Let’s stop here.” Choose wording you prefer.",
+    "How could you make the request clearer?",
+    "छोटा बदलाव माँगें",
+    "दोनों कल का अभ्यास दोहराना चाहें तो हल्के स्पर्श या विराम का अनुरोध करें। जवाब तुरंत स्वीकारें।",
+    "अकेले कहें “ज़रा हल्के से” और “चलो यहीं रुकें।” अपने शब्द चुनें।",
+    "अनुरोध और स्पष्ट कैसे होगा?"
+  ],
+  [
+    "Listen and check",
+    "Ask a willing partner to share one preference. Repeat what you heard and invite a correction.",
+    "Alone, imagine hearing “I’d like more time.” Rehearse asking what more time would look like for them.",
+    "What would help you listen without guessing?",
+    "सुनकर पुष्टि करें",
+    "इच्छुक साथी से एक पसंद बताने को कहें। जो सुना उसे दोहराएँ और सुधारने का अवसर दें।",
+    "अकेले सोचें कि किसी ने कहा “मुझे थोड़ा और समय चाहिए।” पूछने का अभ्यास करें कि उनके लिए इसका क्या मतलब है।",
+    "बिना अनुमान लगाए सुनने में क्या मदद करेगा?"
+  ],
+  [
+    "Choose closeness together",
+    "Suggest a small shared activity, perhaps a walk or holding hands. Make it easy to decline. Agree that nothing else needs to follow.",
+    "Alone, list two forms of closeness you enjoy and one you would rather skip today.",
+    "Which invitation feels easiest to give?",
+    "साथ का तरीका चुनें",
+    "टहलने या हाथ पकड़ने जैसी गतिविधि सुझाएँ। मना करना आसान रखें। तय करें कि इसके बाद कुछ और ज़रूरी नहीं है।",
+    "अकेले साथ बिताने के दो पसंदीदा तरीके और आज छोड़ने योग्य एक तरीका सोचें।",
+    "किसका निमंत्रण देना सहज लगेगा?"
+  ],
+  [
+    "Rehearse a difficult moment",
+    "Imagine that pressure returns. Practise noticing it, pausing and saying one honest sentence.",
+    "With a willing partner, agree on what a pause could look like. Alone, choose what you would ask for and rehearse the words.",
+    "What would help you feel heard?",
+    "कठिन पल का अभ्यास",
+    "दबाव लौटने की कल्पना करें। उसे पहचानें, रुकें और एक सच्चा वाक्य कहें।",
+    "इच्छुक साथी के साथ तय करें कि विराम कैसा होगा। अकेले सोचें कि आप क्या चाहेंगे और उसके शब्द कहें।",
+    "सुना हुआ महसूस करने में क्या मदद करेगा?"
   ],
   [
     "Choose what comes next",
-    "Review the practices you want to keep. Choose one for the coming week and a time to check in with yourself. If concerns persist or cause distress, consider talking with a qualified clinician.",
+    "Review the practices you tried. Pick one attention exercise and one conversation phrase that felt usable.",
+    "Set a time to repeat one next week. You can do this alone or invite a partner. Revisit the lessons whenever helpful.",
+    "What will remind you to practise?",
     "आगे की राह",
-    "जो अभ्यास जारी रखना चाहते हैं उन्हें देखें। अगले सप्ताह के लिए एक अभ्यास और समीक्षा का समय चुनें। चिंता बनी रहे या तकलीफ़ दे तो योग्य चिकित्सक से बात करने पर विचार करें।"
+    "आज़माए अभ्यास याद करें। ध्यान लौटाने का एक तरीका और बातचीत का एक सहज वाक्य चुनें।",
+    "अगले सप्ताह दोहराने का समय तय करें। अकेले करें या साथी को आमंत्रित करें। ज़रूरत पर पाठ फिर खोलें।",
+    "अभ्यास की याद कैसे दिलाएँगे?"
   ]
 ]

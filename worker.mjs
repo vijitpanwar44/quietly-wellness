@@ -1,4 +1,5 @@
-﻿const PRICE = 49900;
+﻿const PRICE = 29900;
+const PREVIOUS_PRICE = 49900;
 const headers = {'cache-control':'private, no-store','referrer-policy':'no-referrer','x-content-type-options':'nosniff'};
 function page(lang,title,body,status=200){
  const en=lang==='en', toggle=en?'hi':'en';
@@ -38,25 +39,27 @@ export default {async fetch(request,env){
  catch(error){link=await findLink();if(!link)throw error}
  }
  if(link){
- if(link.reference_id!==row.reference||link.amount!==PRICE||link.currency!=='INR')throw Error('payment mismatch');
+ if(link.reference_id!==row.reference||![PRICE,PREVIOUS_PRICE].includes(link.amount)||link.currency!=='INR')throw Error('payment mismatch');
  if(!row.link)await db.prepare('UPDATE enrolments SET link=? WHERE owner=? AND mode=? AND reference=?').bind(link.id,uid,mode,row.reference).run();
- if(link.status==='paid'&&link.amount_paid===PRICE){await db.prepare('UPDATE enrolments SET paid=1 WHERE owner=? AND mode=? AND reference=?').bind(uid,mode,row.reference).run();row=await get()}
+ if(link.amount===PREVIOUS_PRICE && link.status==='created' && path==='/buy'){link=await razor(env,'payment_links/'+encodeURIComponent(link.id)+'/cancel',{});if(link.status!=='cancelled')throw Error('retry payment status')}
+ if(link.status==='paid'&&link.amount_paid===link.amount){await db.prepare('UPDATE enrolments SET paid=1 WHERE owner=? AND mode=? AND reference=?').bind(uid,mode,row.reference).run();row=await get()}
  if(['expired','cancelled'].includes(link.status)){await db.prepare('UPDATE enrolments SET reference=?,link=NULL WHERE owner=? AND mode=? AND reference=? AND paid=0').bind(crypto.randomUUID(),uid,mode,row.reference).run();link=null}
  }}
  if(!row?.paid){
  if(path==='/complete')return new Response('Payment required',{status:402});
  if(path==='/buy' && link?.status==='created' && /^https:\/\//.test(link.short_url))return redirect(link.short_url);
  let message=ready?t('One payment unlocks all 21 practices on this account.','एक भुगतान से इस खाते में सभी 21 अभ्यास खुलेंगे।'):t('Checkout is currently unavailable. You can still use the free practices.','भुगतान अभी उपलब्ध नहीं है। मुफ़्त अभ्यास खुले हैं।');
- return page(lang,t('Your programme','आपका कार्यक्रम'),'<article><strong>'+t('21 days · ₹499 once','21 दिन · ₹499 एक बार')+'</strong><p>'+message+'</p>'+(ready?'<form method="post" action="/buy?lang='+lang+'"><button class="primary">'+t('Continue to payment','भुगतान करें')+'</button></form>':'')+'</article>'+(link?'<p>'+t('Already paid? Refresh to check your payment.','भुगतान कर चुके हैं? स्थिति जाँचने के लिए पेज दोबारा खोलें।')+'</p>'+again:''));
+ return page(lang,t('Your programme','आपका कार्यक्रम'),'<article><strong>'+t('21 days · ₹299 once','21 दिन · ₹299 एक बार')+'</strong><p>'+message+'</p>'+(ready?'<form method="post" action="/buy?lang='+lang+'"><button class="primary">'+t('Continue to payment','भुगतान करें')+'</button></form>':'')+'</article>'+(link?'<p>'+t('Already paid? Refresh to check your payment.','भुगतान कर चुके हैं? स्थिति जाँचने के लिए पेज दोबारा खोलें।')+'</p>'+again:''));
  }
  if(path==='/buy')return redirect(member);
  let day=Number(url.searchParams.get('day')||0);
  if(!Number.isInteger(day)||day<0||day>21||(!day&&path==='/complete'))return new Response('Invalid day',{status:400});
  if(path==='/complete'){const bit=1<<(day-1);await db.prepare('UPDATE enrolments SET progress=progress | ? WHERE owner=? AND mode=? AND paid=1').bind(bit,uid,mode).run();return redirect(member)}
- const done=i=>(row.progress & (1<<i))!==0, title=i=>LESSONS[i][en?0:2], dayName=t('Day ','दिन ');
+ const done=i=>(row.progress & (1<<i))!==0, title=i=>LESSONS[i][en?0:4], dayName=t('Day ','दिन ');
  if(day){const i=day-1;return page(lang,title(i),'<article><strong>'+dayName+day+' / 21</strong><p>'+LESSONS[i][en?1:3]+'</p>'+(done(i)?t('Completed','पूरा हुआ'):'<form method="post" action="/complete?lang='+lang+'&day='+day+'"><button class="primary">'+t('Mark complete','पूरा चिह्नित करें')+'</button></form>')+'</article>'+again)}
  const next=LESSONS.findIndex((_,i)=>!done(i));
  return page(lang,t('Your practice library','आपके अभ्यास'),'<p>'+LESSONS.filter((_,i)=>done(i)).length+' / 21 '+t('complete','पूरे')+'</p>'+(next>=0?'<a href="'+member+'&day='+(next+1)+'">'+t('Continue your practice','अभ्यास जारी रखें')+'</a>':'')+'<ol>'+LESSONS.map((_,i)=>'<li><a href="'+member+'&day='+(i+1)+'">'+title(i)+'</a> '+(done(i)?'✓':'')+'</li>').join('')+'</ol><a target="_top" href="/signout-with-chatgpt?return_to=/">'+t('Sign out','साइन आउट')+'</a>');
  }catch{return page(lang,t('Please try again','कृपया फिर कोशिश करें'),'<p>'+t('We could not load your account or confirm your payment right now. If you already paid, return to your programme to check access.','अभी खाते या भुगतान की पुष्टि नहीं हो सकी। भुगतान कर चुके हैं तो कार्यक्रम पर लौटकर स्थिति जाँचें।')+'</p>'+again,503)}
 }};
+
 

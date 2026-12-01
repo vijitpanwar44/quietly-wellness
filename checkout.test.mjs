@@ -14,7 +14,7 @@ assert.match(await (await visit('/member','a','GET',{DB:db})).text(),/currently 
 assert.equal((await visit('/buy','a','POST')).headers.get('location'),link.short_url);
 await visit('/buy','a','POST');assert.equal(creates,1);
 assert.doesNotMatch(await (await visit('/member?day=21&status=paid','a')).text(),/Review the practices/);
-link.status='paid';link.amount_paid=49900;
+link.status='paid';assert.equal(link.amount,29900);link.amount_paid=29900;
 assert.match(await (await visit('/member?day=21','a')).text(),/Review the practices/);
 await visit('/complete?day=21','a','POST');
 assert.match(await (await visit('/member','a')).text(),/1 \/ 21 complete/);
@@ -23,3 +23,4 @@ assert.match(await (await visit('/member?day=21&lang=hi','a')).text(),/आगे
 assert.equal((await visit('/worker.mjs')).status,404);
 const home=await (await visit('/')).text();new Function(home.split('<script>')[1].split('</script>')[0]);assert.match(home,/मेरा कार्यक्रम/);
 console.log('Verified sign-in, checkout retry, unpaid denial, payment reconciliation, progress, bilingual content and account isolation.');
+
