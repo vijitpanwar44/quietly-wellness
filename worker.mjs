@@ -1,9 +1,9 @@
 ﻿const PRICE = 29900;
 const PREVIOUS_PRICE = 49900;
 const headers = {'cache-control':'private, no-store','referrer-policy':'no-referrer','x-content-type-options':'nosniff'};
-function page(lang,title,body,status=200){
+function page(lang,title,body,status=200,position=""){
  const en=lang==='en', toggle=en?'hi':'en';
- return new Response('<!doctype html><html lang="'+lang+'"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Quietly · '+title+'</title><style>'+STYLE+'main.member{width:min(92%,800px);margin:36px auto}.member article{margin:22px 0;padding:24px;border-radius:16px;background:#e5ecdf}.member h1{font-size:clamp(38px,6vw,64px)}.member p{font-size:18px}.member li{padding:6px}.member form{margin:16px 0}</style><header><a href="/" class="brand">Quietly</a><a href="?lang='+toggle+'">'+(en?'हिन्दी':'English')+'</a></header><main class="member"><h1>'+title+'</h1>'+body+'</main></html>',{status,headers:{...headers,'content-type':'text/html;charset=utf-8'}});
+ return new Response('<!doctype html><html lang="'+lang+'"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Quietly · '+title+'</title><style>'+STYLE+'</style><header><a href="/?lang='+lang+'" class="brand"><i class="mark"></i>Quietly</a><a href="?lang='+toggle+position+'">'+(en?'हिन्दी':'English')+'</a></header><main class="member"><h1>'+title+'</h1>'+body+'</main></html>',{status,headers:{...headers,'content-type':'text/html;charset=utf-8'}});
 }
 const redirect=url=>new Response(null,{status:303,headers:{...headers,location:url}});
 async function razor(env,path,data){
@@ -56,10 +56,19 @@ export default {async fetch(request,env){
  if(!Number.isInteger(day)||day<0||day>21||(!day&&path==='/complete'))return new Response('Invalid day',{status:400});
  if(path==='/complete'){const bit=1<<(day-1);await db.prepare('UPDATE enrolments SET progress=progress | ? WHERE owner=? AND mode=? AND paid=1').bind(bit,uid,mode).run();return redirect(member)}
  const done=i=>(row.progress & (1<<i))!==0, title=i=>LESSONS[i][en?0:4], dayName=t('Day ','दिन ');
- if(day){const i=day-1;return page(lang,title(i),'<article><strong>'+dayName+day+' / 21</strong><p>'+LESSONS[i][en?1:3]+'</p>'+(done(i)?t('Completed','पूरा हुआ'):'<form method="post" action="/complete?lang='+lang+'&day='+day+'"><button class="primary">'+t('Mark complete','पूरा चिह्नित करें')+'</button></form>')+'</article>'+again)}
- const next=LESSONS.findIndex((_,i)=>!done(i));
- return page(lang,t('Your practice library','आपके अभ्यास'),'<p>'+LESSONS.filter((_,i)=>done(i)).length+' / 21 '+t('complete','पूरे')+'</p>'+(next>=0?'<a href="'+member+'&day='+(next+1)+'">'+t('Continue your practice','अभ्यास जारी रखें')+'</a>':'')+'<ol>'+LESSONS.map((_,i)=>'<li><a href="'+member+'&day='+(i+1)+'">'+title(i)+'</a> '+(done(i)?'✓':'')+'</li>').join('')+'</ol><a target="_top" href="/signout-with-chatgpt?return_to=/">'+t('Sign out','साइन आउट')+'</a>');
+ if(day){
+ const index=day-1, lesson=LESSONS[index], offset=en?0:4;
+ const step=Number(url.searchParams.get('step')||1);
+ if(![1,2,3].includes(step))return new Response('Invalid step',{status:400});
+ const route=member+'&day='+day+'&step=';
+ const stage=[t('Begin','शुरुआत'),t('Practise','अभ्यास'),t('Reflect privately','मन में विचार करें')][step-1];
+ const back=step>1?'<a href="'+route+(step-1)+'">'+t('Previous step','पिछला कदम')+'</a>':'';
+ const forward=step<3?'<a class="cta" href="'+route+(step+1)+'">'+t('Next step','अगला कदम')+'</a>':done(index)?again:'<form method="post" action="/complete?lang='+lang+'&day='+day+'"><button class="primary">'+t('Mark day complete','दिन पूरा करें')+'</button></form>';
+ return page(lang,title(index),'<article><span class="eyebrow">'+dayName+day+' / 21 · '+stage+'</span><progress value="'+step+'" max="3"></progress><p class="step">'+lesson[offset+step]+'</p><div class="actions">'+back+forward+'</div></article>'+again,200,'&day='+day+'&step='+step);
+ }
+ const next=LESSONS.findIndex((_,i)=>!done(i)),count=LESSONS.filter((_,i)=>done(i)).length;
+ const weeks=[t('Notice pressure','दबाव पहचानें'),t('Respond to worry','चिंता का जवाब दें'),t('Connect at your pace','अपनी गति से जुड़ें')];
+ const library=weeks.map((name,k)=>'<details '+(k===Math.floor(Math.max(0,next)/7)?'open':'')+'><summary>'+t('Week ','सप्ताह ')+(k+1)+' · '+name+'</summary>'+LESSONS.slice(k*7,k*7+7).map((_,j)=>{const i=k*7+j;return '<a class="row" href="'+member+'&day='+(i+1)+'"><span>'+dayName+(i+1)+' · '+title(i)+'</span><span>'+ (done(i)?'✓':'▷')+'</span></a>'}).join('')+'</details>').join('');
+ return page(lang,t('Your practice library','आपके अभ्यास'),'<article><span class="eyebrow">'+t('Course progress','कोर्स की प्रगति')+'</span><p>'+count+' / 21 '+t('complete','पूरे')+'</p><progress value="'+count+'" max="21"></progress>'+(next>=0?'<a class="cta" href="'+member+'&day='+(next+1)+'">'+t('Continue','जारी रखें')+' · '+title(next)+'</a>':'')+'</article><section class="faq"><h2>'+t('Your 21 days','आपके 21 दिन')+'</h2>'+library+'</section><p><a target="_top" href="/signout-with-chatgpt?return_to=/">'+t('Sign out','साइन आउट')+'</a></p>');
  }catch{return page(lang,t('Please try again','कृपया फिर कोशिश करें'),'<p>'+t('We could not load your account or confirm your payment right now. If you already paid, return to your programme to check access.','अभी खाते या भुगतान की पुष्टि नहीं हो सकी। भुगतान कर चुके हैं तो कार्यक्रम पर लौटकर स्थिति जाँचें।')+'</p>'+again,503)}
 }};
-
-

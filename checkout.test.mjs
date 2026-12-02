@@ -16,6 +16,15 @@ await visit('/buy','a','POST');assert.equal(creates,1);
 assert.doesNotMatch(await (await visit('/member?day=21&status=paid','a')).text(),/Review the practices/);
 link.status='paid';assert.equal(link.amount,29900);link.amount_paid=29900;
 assert.match(await (await visit('/member?day=21','a')).text(),/Review the practices/);
+for(const lang of ['en','hi']){
+ for(const day of [1,16,21]){
+  const lesson=JSON.parse(fs.readFileSync('lessons.json','utf8').replace(/^\uFEFF/,''))[day-1];
+  for(const step of [1,2,3]){
+   const res=await visit('/member?day='+day+'&step='+step+'&lang='+lang,'a');
+   assert.ok((await res.text()).includes(lesson[(lang==='en'?0:4)+step]));
+  }
+ }
+}
 await visit('/complete?day=21','a','POST');
 assert.match(await (await visit('/member','a')).text(),/1 \/ 21 complete/);
 assert.doesNotMatch(await (await visit('/member?day=21','b')).text(),/Review the practices/);
@@ -23,4 +32,3 @@ assert.match(await (await visit('/member?day=21&lang=hi','a')).text(),/आगे
 assert.equal((await visit('/worker.mjs')).status,404);
 const home=await (await visit('/')).text();new Function(home.split('<script>')[1].split('</script>')[0]);assert.match(home,/मेरा कार्यक्रम/);
 console.log('Verified sign-in, checkout retry, unpaid denial, payment reconciliation, progress, bilingual content and account isolation.');
-
