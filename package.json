@@ -1,0 +1,1 @@
+{"name":"quietly-wellness","private":true,"type":"module","scripts":{"build":"node build.mjs","test":"node checkout.test.mjs"},"dependencies":{"jose":"^6.2.19"},"devDependencies":{"esbuild":"^0.28.2"}}

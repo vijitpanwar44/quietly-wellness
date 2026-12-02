@@ -1,0 +1,17 @@
+﻿import assert from 'node:assert/strict';
+import { generateKeyPair, SignJWT } from 'jose';
+import { verifiedOwner, safeMember } from './clerk.mjs';
+import worker from './dist/server/index.js';
+const issuer='https://quietly.example.test', origin='https://quietly.example.org';
+const {publicKey, privateKey}=await generateKeyPair('RS256');
+const sign=(azp,exp)=>new SignJWT({sid:'sess_example',azp}).setProtectedHeader({alg:'RS256'}).setIssuedAt().setSubject('user_example').setIssuer(issuer).setExpirationTime(exp).sign(privateKey);
+assert.equal(await verifiedOwner(await sign(origin,'2m'),issuer,origin,publicKey),'clerk:user_example');
+assert.equal(await verifiedOwner(await sign('https://other.example','2m'),issuer,origin,publicKey),null);
+assert.equal(await verifiedOwner(await sign(origin,1),issuer,origin,publicKey),null);
+assert.equal(safeMember(new URL(origin+'/sign-in?next=https://outside.example'),'/member'),'/member');
+const env={CLERK_PUBLISHABLE_KEY:'pk_test_'+btoa('quietly.example.test$')};
+const get=(path,headers)=>worker.fetch(new Request(origin+path,{headers}),env);
+assert.match(await (await get('/sign-in')).text(),/Clerk.mountSignIn/);
+assert.match((await get('/member?day=12',{'oai-authenticated-user-id':'prior-user'})).headers.get('location'),/sign-in/);
+assert.equal((await get('/member?day=12',{cookie:'__session=invalid'})).status,303);
+console.log('Passed Clerk widget, identity, expiry, origin, return path, and account isolation checks.');
