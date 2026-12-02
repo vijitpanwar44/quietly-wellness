@@ -2,9 +2,9 @@ import { clerkConfig, verifiedOwner, cookie, clerkScript, safeMember } from './c
 const PRICE = 29900;
 const PREVIOUS_PRICE = 49900;
 const headers = {'cache-control':'private, no-store','referrer-policy':'no-referrer','x-content-type-options':'nosniff'};
-function makePage(lang,title,body,status=200,position="",sessionScripts=""){
+function makePage(lang,title,body,status=200,position="",sessionScripts="",signedIn=false,authPage=false){
  const en=lang==='en', toggle=en?'hi':'en';
- return new Response('<!doctype html><html lang="'+lang+'"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Quietly · '+title+'</title><style>'+STYLE+'</style><header><a href="/?lang='+lang+'" class="brand"><i class="mark"></i>Quietly</a><a href="?lang='+toggle+position+'">'+(en?'हिन्दी':'English')+'</a></header><main class="member"><h1>'+title+'</h1>'+body+'</main>'+sessionScripts+'</html>',{status,headers:{...headers,'content-type':'text/html;charset=utf-8'}});
+ return new Response('<!doctype html><html lang="'+lang+'"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Quietly · '+title+'</title><style>'+STYLE+'</style><header><a href="/?lang='+lang+'" class="brand"><i class="mark"></i>Quietly</a><a href="?lang='+toggle+position+'">'+(en?'हिन्दी':'English')+'</a>'+(signedIn?'<a class="cta outline" href="/account?lang='+lang+'">'+(en?'Account':'खाता')+'</a>':'')+'</header><main class="member">'+(authPage?'<section class="authGrid"><div class="authCopy"><h1>'+title+'</h1><p>'+(en?'Access your exercises and pick up where you left off.':'अपने अभ्यास खोलें और जहाँ छोड़ा था वहीं से शुरू करें।')+'</p></div><div class="authBody">'+body+'</div></section>':'<a class="crumb" href="/?lang='+lang+'">'+(en?'Home':'होम')+'</a><h1>'+title+'</h1>'+body)+'</main>'+sessionScripts+'</html>',{status,headers:{...headers,'content-type':'text/html;charset=utf-8'}});
 }
 const redirect=url=>new Response(null,{status:303,headers:{...headers,location:url}});
 async function razor(env,path,data){
@@ -15,8 +15,8 @@ async function razor(env,path,data){
 export default {async fetch(request,env){
  const url=new URL(request.url),path=url.pathname,lang=url.searchParams.get('lang')==='hi'?'hi':'en',en=lang==='en',t=(a,b)=>en?a:b;
  const member='/member?lang='+lang,again='<p><a href="'+member+'">'+t('Return to my programme','मेरे कार्यक्रम पर लौटें')+'</a></p>';
- let sessionScripts="";
- const page=(lang,title,body,status=200,position="")=>makePage(lang,title,body,status,position,sessionScripts);
+ let sessionScripts="", signedIn=false;
+ const page=(lang,title,body,status=200,position="")=>makePage(lang,title,body,status,position,sessionScripts,signedIn,path==="/sign-in");
  try{
  const config=clerkConfig(env);
  const platformUser=request.headers.get('oai-authenticated-user-id');
@@ -25,6 +25,7 @@ export default {async fetch(request,env){
  const clerkUser=config && session ? await verifiedOwner(session,config.issuer,url.origin) : null;
  if(clerkUser && path!=='/sign-out' && path!=='/sign-in')sessionScripts=clerkScript(config)+'<script>window.Clerk?.load().catch(()=>{})</script>';
  const uid=clerkUser || (legacy?platformUser:null);
+ signedIn=Boolean(uid);
  const next=safeMember(url,member);
  const legacyLink='/legacy-sign-in?lang='+lang+'&next='+encodeURIComponent(next);
  const signIn='/sign-in?lang='+lang+'&next='+encodeURIComponent(path==='/member'?url.pathname+url.search:member);
@@ -38,17 +39,17 @@ export default {async fetch(request,env){
   const alternative='<p><a target="_top" href="'+legacyLink+'">'+t('Continue with your existing ChatGPT account','अपने मौजूदा ChatGPT खाते से जारी रखें')+'</a></p>';
   if(!config)return page(lang,t('Sign in to Quietly','Quietly में साइन इन करें'),'<article><p>'+t('Access your course and saved progress.','अपने कोर्स और सहेजी हुई प्रगति तक पहुँचें।')+'</p>'+alternative+'</article>');
   const target=JSON.stringify(next).replace(/</g,'\\u003c');
-  const widget='<div id="clerk-signin"></div><p id="auth-status" role="status">'+t('Opening secure sign-in…','सुरक्षित साइन-इन खुल रहा है…')+'</p>'+clerkScript(config)+'<script>(async()=>{const s=document.getElementById("auth-status");try{await Clerk.load();const target='+target+';if(Clerk.session){await Clerk.session.getToken();location.replace(target);return}Clerk.mountSignIn(document.getElementById("clerk-signin"),{routing:"hash",forceRedirectUrl:target,signUpForceRedirectUrl:target});s.hidden=true}catch{s.textContent='+JSON.stringify(t('Sign-in could not load. Refresh to try again.','साइन-इन लोड नहीं हुआ। फिर प्रयास करें।'))+'}})()</script>';
-  return page(lang,t('Sign in to Quietly','Quietly में साइन इन करें'),widget+alternative);
+  const widget='<h2>'+t('Welcome to Quietly','Quietly में आपका स्वागत है')+'</h2><div id="clerk-signin"></div><p id="auth-status" role="status">'+t('Opening secure sign-in…','सुरक्षित साइन-इन खुल रहा है…')+'</p>'+clerkScript(config)+'<script>(async()=>{const s=document.getElementById("auth-status");try{await Clerk.load();const target='+target+';if(Clerk.session){await Clerk.session.getToken();location.replace(target);return}Clerk.mountSignIn(document.getElementById("clerk-signin"),{appearance:{variables:{colorPrimary:"#392947",colorText:"#261f32",borderRadius:"0.8rem",fontFamily:"Segoe UI, Arial, sans-serif"},elements:{card:{boxShadow:"none",padding:"0.5rem"},headerTitle:{display:"none"},headerSubtitle:{display:"none"}}},routing:"hash",forceRedirectUrl:target,signUpForceRedirectUrl:target});s.hidden=true}catch{s.textContent='+JSON.stringify(t('Sign-in could not load. Refresh to try again.','साइन-इन लोड नहीं हुआ। फिर प्रयास करें।'))+'}})()</script>';
+  return page(lang,t('Sign in to Quietly','Quietly में साइन इन करें'),widget);
  }
  if(path==='/sign-out' && request.method==='GET'){
   const result=config && !legacy || clerkUser ? page(lang,t('Sign out','साइन आउट'),clerkScript(config)+'<p id="logout-msg">'+t('Signing out…','साइन आउट हो रहा है…')+'</p><script>(async()=>{try{await Clerk.load();await Clerk.signOut({redirectUrl:"/"})}catch{document.getElementById("logout-msg").textContent="Sign-out failed. Please retry."}})()</script>') : redirect('/signout-with-chatgpt?return_to=/');
   result.headers.set('set-cookie',clearLegacy);return result;
  }
- if(path==='/' && request.method==='GET')return new Response(HOME.replace('/*SESSION_STATE*/false',uid?'true':'false').replace('</body>',sessionScripts+'</body>'),{headers:{...headers,'content-type':'text/html;charset=utf-8'}});
- if(path==='/mountains.jpg' && request.method==='GET')return new Response(Uint8Array.from(atob(PHOTO),c=>c.charCodeAt(0)),{headers:{'content-type':'image/jpeg','cache-control':'public,max-age=86400'}});
- if(!['/member','/buy','/complete'].includes(path))return new Response('Not found',{status:404});
- const write=path!=='/member';
+ if(path==='/' && request.method==='GET')return new Response(HOME.replace('/*ENROLMENT_STATE*/false',env.RAZORPAY_KEY_ID && env.RAZORPAY_KEY_SECRET?'true':'false').replace('/*SESSION_STATE*/false',uid?'true':'false').replace('</body>',sessionScripts+'</body>'),{headers:{...headers,'content-type':'text/html;charset=utf-8'}});
+ if(path==='/portrait.jpg' && request.method==='GET')return new Response(Uint8Array.from(atob(PHOTO),c=>c.charCodeAt(0)),{headers:{'content-type':'image/jpeg','cache-control':'public,max-age=86400'}});
+ if(!['/member','/account','/buy','/complete'].includes(path))return new Response('Not found',{status:404});
+ const write=path==='/buy'||path==='/complete';
  if(request.method!==(write?'POST':'GET'))return new Response('Method not allowed',{status:405});
  if(write && request.headers.get('origin')!==url.origin)return new Response('Invalid origin',{status:403});
  if(!uid)return redirect(signIn);
@@ -56,6 +57,7 @@ export default {async fetch(request,env){
  const mode=env.RAZORPAY_KEY_ID?.startsWith('rzp_test_')?'test':'live';
  const db=env.DB, get=()=>db.prepare('SELECT * FROM enrolments WHERE owner=? AND mode=?').bind(uid,mode).first();
  let row=await get();
+ if(path==='/account')return page(lang,t('Your account','आपका खाता'),'<article class="accountPanel"><span class="eyebrow">'+t('Course access','कोर्स की स्थिति')+'</span><h2>'+ (row?.paid?t('Enrolled','नामांकन पूरा'):t('Free account','मुफ़्त खाता'))+'</h2><p>'+ (row?.paid?t('Your 21-day course and completed exercises are saved to this account.','आपका 21 दिन का कोर्स और पूरे किए अभ्यास इसी खाते में सहेजे हैं।'):t('You can use the free exercises any time.','आप कभी भी मुफ़्त अभ्यास कर सकते हैं।'))+'</p><div class="actions"><a class="cta" href="'+(row?.paid?member:'/?lang='+lang+'#practices')+'">'+(row?.paid?t('Continue course','कोर्स जारी रखें'):t('Browse free exercises','मुफ़्त अभ्यास देखें'))+'</a><a href="/sign-out?lang='+lang+'">'+t('Sign out','साइन आउट')+'</a></div></article>');
  if(!row && path==='/buy' && ready){
  await db.prepare('INSERT OR IGNORE INTO enrolments(owner,mode,reference) VALUES(?,?,?)').bind(uid,mode,crypto.randomUUID()).run();row=await get();
  }
@@ -78,7 +80,7 @@ export default {async fetch(request,env){
  if(path==='/complete')return new Response('Payment required',{status:402});
  if(path==='/buy' && link?.status==='created' && /^https:\/\//.test(link.short_url))return redirect(link.short_url);
  let message=ready?t('One payment unlocks all 21 practices on this account.','एक भुगतान से इस खाते में सभी 21 अभ्यास खुलेंगे।'):t('Checkout is currently unavailable. You can still use the free practices.','भुगतान अभी उपलब्ध नहीं है। मुफ़्त अभ्यास खुले हैं।');
- return page(lang,t('Your programme','आपका कार्यक्रम'),'<article><strong>'+t('21 days · ₹299 once','21 दिन · ₹299 एक बार')+'</strong><p>'+message+'</p>'+(ready?'<form method="post" action="/buy?lang='+lang+'"><button class="primary">'+t('Continue to payment','भुगतान करें')+'</button></form>':'')+'<p><a href="/sign-out?lang='+lang+'">'+t('Sign out','साइन आउट')+'</a></p></article>'+(link?'<p>'+t('Already paid? Refresh to check your payment.','भुगतान कर चुके हैं? स्थिति जाँचने के लिए पेज दोबारा खोलें।')+'</p>'+again:''));
+ return page(lang,t('Your programme','आपका कार्यक्रम'),'<article><strong>'+t('21 days · ₹299 once','21 दिन · ₹299 एक बार')+'</strong><p>'+message+'</p>'+(ready?'<form method="post" action="/buy?lang='+lang+'"><button class="primary">'+t('Continue to payment','भुगतान करें')+'</button></form>':'')+'<p><a href="/?lang='+lang+'#practices">'+t('Browse free exercises','मुफ़्त अभ्यास देखें')+'</a></p><p><a href="/sign-out?lang='+lang+'">'+t('Sign out','साइन आउट')+'</a></p></article>'+(link?'<p>'+t('Already paid? Refresh to check your payment.','भुगतान कर चुके हैं? स्थिति जाँचने के लिए पेज दोबारा खोलें।')+'</p>'+again:''));
  }
  if(path==='/buy')return redirect(member);
  let day=Number(url.searchParams.get('day')||0);
@@ -98,6 +100,6 @@ export default {async fetch(request,env){
  const nextLesson=LESSONS.findIndex((_,i)=>!done(i)),count=LESSONS.filter((_,i)=>done(i)).length;
  const weeks=[t('Notice pressure','दबाव पहचानें'),t('Respond to worry','चिंता का जवाब दें'),t('Connect at your pace','अपनी गति से जुड़ें')];
  const library=weeks.map((name,k)=>'<details '+(k===Math.floor(Math.max(0,nextLesson)/7)?'open':'')+'><summary>'+t('Week ','सप्ताह ')+(k+1)+' · '+name+'</summary>'+LESSONS.slice(k*7,k*7+7).map((_,j)=>{const i=k*7+j;return '<a class="row" href="'+member+'&day='+(i+1)+'"><span>'+dayName+(i+1)+' · '+title(i)+'</span><span>'+ (done(i)?'✓':'▷')+'</span></a>'}).join('')+'</details>').join('');
- return page(lang,t('Your practice library','आपके अभ्यास'),'<article><span class="eyebrow">'+t('Course progress','कोर्स की प्रगति')+'</span><p>'+count+' / 21 '+t('complete','पूरे')+'</p><progress value="'+count+'" max="21"></progress>'+(nextLesson>=0?'<a class="cta" href="'+member+'&day='+(nextLesson+1)+'">'+t('Continue','जारी रखें')+' · '+title(nextLesson)+'</a>':'')+'</article><section class="faq"><h2>'+t('Your 21 days','आपके 21 दिन')+'</h2>'+library+'</section><p><a target="_top" href="/sign-out?lang='+lang+'">'+t('Sign out','साइन आउट')+'</a></p>');
+ return page(lang,t('Your practice library','आपके अभ्यास'),'<div class="library"><article><span class="eyebrow">'+t('Course progress','कोर्स की प्रगति')+'</span><p>'+count+' / 21 '+t('complete','पूरे')+'</p><progress value="'+count+'" max="21"></progress>'+(nextLesson>=0?'<a class="cta" href="'+member+'&day='+(nextLesson+1)+'">'+t('Continue','जारी रखें')+' · '+title(nextLesson)+'</a>':'')+'</article><section class="faq"><h2>'+t('Your 21 days','आपके 21 दिन')+'</h2>'+library+'</section></div><p><a target="_top" href="/sign-out?lang='+lang+'">'+t('Sign out','साइन आउट')+'</a></p>');
  }catch{return page(lang,t('Please try again','कृपया फिर कोशिश करें'),'<p>'+t('We could not load your account or confirm your payment right now. If you already paid, return to your programme to check access.','अभी खाते या भुगतान की पुष्टि नहीं हो सकी। भुगतान कर चुके हैं तो कार्यक्रम पर लौटकर स्थिति जाँचें।')+'</p>'+again,503)}
 }};
