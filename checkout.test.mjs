@@ -1,4 +1,4 @@
-﻿import assert from 'node:assert/strict';
+import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {DatabaseSync} from 'node:sqlite';
 const sql=new DatabaseSync(':memory:');sql.exec(fs.readFileSync('drizzle/0000_enrolments.sql','utf8'));
@@ -21,14 +21,14 @@ for(const lang of ['en','hi']){
   const lesson=JSON.parse(fs.readFileSync('lessons.json','utf8').replace(/^\uFEFF/,''))[day-1];
   for(const step of [1,2,3]){
    const res=await visit('/member?day='+day+'&step='+step+'&lang='+lang,'a');
-   assert.ok((await res.text()).includes(lesson[(lang==='en'?0:4)+step]));
+   assert.ok((await res.text()).includes(lesson[step]));
   }
  }
 }
 await visit('/complete?day=21','a','POST');
 assert.match(await (await visit('/member','a')).text(),/1 \/ 21 complete/);
 assert.doesNotMatch(await (await visit('/member?day=21','b')).text(),/Review the practices/);
-assert.match(await (await visit('/member?day=21&lang=hi','a')).text(),/आगे की राह/);
+assert.match(await (await visit('/member?day=21&lang=hi','a')).text(),/Choose what comes next/);
 assert.equal((await visit('/worker.mjs')).status,404);
-const home=await (await visit('/')).text();new Function(home.split('<script>')[1].split('</script>')[0]);assert.match(home,/मेरा कार्यक्रम/);
-console.log('Verified sign-in, checkout retry, unpaid denial, payment reconciliation, progress, bilingual content and account isolation.');
+const home=await (await visit('/')).text();new Function(home.split('<script>')[1].split('</script>')[0]);assert.doesNotMatch(home,/id="lang"/);assert.match(home,/Sign in to join/);
+console.log('Verified sign-in, checkout retry, unpaid denial, payment reconciliation, progress, English-only content and account isolation.');

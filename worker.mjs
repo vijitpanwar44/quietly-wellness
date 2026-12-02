@@ -4,7 +4,7 @@ const PREVIOUS_PRICE = 49900;
 const headers = {'cache-control':'private, no-store','referrer-policy':'no-referrer','x-content-type-options':'nosniff'};
 function makePage(lang,title,body,status=200,position="",sessionScripts="",signedIn=false,authPage=false){
  const en=lang==='en', toggle=en?'hi':'en';
- return new Response('<!doctype html><html lang="'+lang+'"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Quietly · '+title+'</title><style>'+STYLE+'</style><header><a href="/?lang='+lang+'" class="brand"><i class="mark"></i>Quietly</a><a href="?lang='+toggle+position+'">'+(en?'हिन्दी':'English')+'</a>'+(signedIn?'<a class="cta outline" href="/account?lang='+lang+'">'+(en?'Account':'खाता')+'</a>':'')+'</header><main class="member">'+(authPage?'<section class="authGrid"><div class="authCopy"><h1>'+title+'</h1><p>'+(en?'Access your exercises and pick up where you left off.':'अपने अभ्यास खोलें और जहाँ छोड़ा था वहीं से शुरू करें।')+'</p></div><div class="authBody">'+body+'</div></section>':'<a class="crumb" href="/?lang='+lang+'">'+(en?'Home':'होम')+'</a><h1>'+title+'</h1>'+body)+'</main>'+sessionScripts+'</html>',{status,headers:{...headers,'content-type':'text/html;charset=utf-8'}});
+ return new Response('<!doctype html><html lang="'+lang+'"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Quietly · '+title+'</title><style>'+STYLE+'</style><header><a href="/?lang='+lang+'" class="brand"><i class="mark"></i>Quietly</a>'+(signedIn?'<a class="cta outline" href="/account?lang='+lang+'">'+(en?'Account':'खाता')+'</a>':'')+'</header><main class="member">'+(authPage?'<section class="authGrid"><div class="authCopy"><h1>'+title+'</h1><p>'+(en?'Sign in to continue to the ₹299 programme. Already enrolled? Your exercises will open automatically.':'अपने अभ्यास खोलें और जहाँ छोड़ा था वहीं से शुरू करें।')+'</p></div><div class="authBody">'+body+'</div></section>':'<a class="crumb" href="/?lang='+lang+'">'+(en?'Home':'होम')+'</a><h1>'+title+'</h1>'+body)+'</main>'+sessionScripts+'</html>',{status,headers:{...headers,'content-type':'text/html;charset=utf-8'}});
 }
 const redirect=url=>new Response(null,{status:303,headers:{...headers,location:url}});
 async function razor(env,path,data){
@@ -13,7 +13,7 @@ async function razor(env,path,data){
  return response.json();
 }
 export default {async fetch(request,env){
- const url=new URL(request.url),path=url.pathname,lang=url.searchParams.get('lang')==='hi'?'hi':'en',en=lang==='en',t=(a,b)=>en?a:b;
+ const url=new URL(request.url),path=url.pathname,lang='en',en=lang==='en',t=(a,b)=>en?a:b;
  const member='/member?lang='+lang,again='<p><a href="'+member+'">'+t('Return to my programme','मेरे कार्यक्रम पर लौटें')+'</a></p>';
  let sessionScripts="", signedIn=false;
  const page=(lang,title,body,status=200,position="")=>makePage(lang,title,body,status,position,sessionScripts,signedIn,path==="/sign-in");
@@ -80,7 +80,10 @@ export default {async fetch(request,env){
  if(path==='/complete')return new Response('Payment required',{status:402});
  if(path==='/buy' && link?.status==='created' && /^https:\/\//.test(link.short_url))return redirect(link.short_url);
  let message=ready?t('One payment unlocks all 21 practices on this account.','एक भुगतान से इस खाते में सभी 21 अभ्यास खुलेंगे।'):t('Checkout is currently unavailable. You can still use the free practices.','भुगतान अभी उपलब्ध नहीं है। मुफ़्त अभ्यास खुले हैं।');
- return page(lang,t('Your programme','आपका कार्यक्रम'),'<article><strong>'+t('21 days · ₹299 once','21 दिन · ₹299 एक बार')+'</strong><p>'+message+'</p>'+(ready?'<form method="post" action="/buy?lang='+lang+'"><button class="primary">'+t('Continue to payment','भुगतान करें')+'</button></form>':'')+'<p><a href="/?lang='+lang+'#practices">'+t('Browse free exercises','मुफ़्त अभ्यास देखें')+'</a></p><p><a href="/sign-out?lang='+lang+'">'+t('Sign out','साइन आउट')+'</a></p></article>'+(link?'<p>'+t('Already paid? Refresh to check your payment.','भुगतान कर चुके हैं? स्थिति जाँचने के लिए पेज दोबारा खोलें।')+'</p>'+again:''));
+ const purchaseButton='<button class="primary" type="submit" '+(ready?'':'disabled aria-describedby="checkout-status"')+'>Pay ₹299 &amp; unlock course</button>';
+ const purchaseForm='<form method="post" action="/buy" id="purchase">'+purchaseButton+'</form>';
+ const feedback='<script>const form=document.getElementById("purchase");form.addEventListener("submit",()=>{const button=form.querySelector("button");button.disabled=true;button.textContent="Opening secure checkout…";form.setAttribute("aria-busy","true")});window.addEventListener("pageshow",e=>{if(e.persisted)location.reload()})</script>';
+ return page(lang,'Unlock your 21-day programme','<article class="purchasePanel"><span class="eyebrow">One-time purchase</span><h2>Intimacy, at ease</h2><p>Get all 21 guided exercises, solo alternatives to partner activities, and progress saved to your account.</p><p class="purchasePrice">₹299 <small>once</small></p>'+purchaseForm+'<p id="checkout-status" class="weak">'+(ready?'Secure checkout with Razorpay. Your course unlocks after payment is verified.':'Checkout is currently unavailable. No payment has been taken.')+'</p><a href="/#practices">Explore free exercises</a></article>'+(link?'<p>Already paid? <a href="/member">Check payment status</a></p>':'')+feedback);
  }
  if(path==='/buy')return redirect(member);
  let day=Number(url.searchParams.get('day')||0);
