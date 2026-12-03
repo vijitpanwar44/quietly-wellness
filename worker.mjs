@@ -56,6 +56,9 @@ export default {async fetch(request,env){
  if(!uid)return redirect(signIn);
  const ready=Boolean(env.RAZORPAY_KEY_ID&&env.RAZORPAY_KEY_SECRET);
  const mode=env.RAZORPAY_KEY_ID?.startsWith('rzp_test_')?'test':'live';
+ if(!env.DB && env.VERCEL_RUNTIME){
+  return page(lang,'Your account','<article><h2>You’re signed in</h2><p>Course access is temporarily unavailable. You can still use the free exercises.</p><div class="actions"><a class="cta" href="/#practices">Explore free exercises</a><a href="/sign-out">Sign out</a></div></article>',write?503:200);
+ }
  const db=env.DB, get=()=>db.prepare('SELECT * FROM enrolments WHERE owner=? AND mode=?').bind(uid,mode).first();
  let row=await get();
  if(path==='/account')return page(lang,t('Your account','आपका खाता'),'<article class="accountPanel"><span class="eyebrow">'+t('Course access','कोर्स की स्थिति')+'</span><h2>'+ (row?.paid?t('Enrolled','नामांकन पूरा'):t('Free account','मुफ़्त खाता'))+'</h2><p>'+ (row?.paid?t('Your 21-day course and completed exercises are saved to this account.','आपका 21 दिन का कोर्स और पूरे किए अभ्यास इसी खाते में सहेजे हैं।'):t('You can use the free exercises any time.','आप कभी भी मुफ़्त अभ्यास कर सकते हैं।'))+'</p><div class="actions"><a class="cta" href="'+(row?.paid?member:'/?lang='+lang+'#practices')+'">'+(row?.paid?t('Continue course','कोर्स जारी रखें'):t('Browse free exercises','मुफ़्त अभ्यास देखें'))+'</a><a href="/sign-out?lang='+lang+'">'+t('Sign out','साइन आउट')+'</a></div></article>');

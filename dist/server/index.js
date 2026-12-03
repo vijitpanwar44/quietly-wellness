@@ -735,7 +735,7 @@ function createRemoteJWKSet(url, options) {
 // clerk.mjs
 var resolvers = /* @__PURE__ */ new Map();
 function clerkConfig(env) {
-  const key = env.CLERK_PUBLISHABLE_KEY;
+  const key = env.CLERK_PUBLISHABLE_KEY?.trim();
   if (!key) return null;
   if (!/^pk_(test|live)_[A-Za-z0-9+/=]+$/.test(key)) throw Error("Invalid Clerk key");
   const decoded = atob(key.split("_")[2]);
@@ -896,6 +896,9 @@ var stdin_default = { async fetch(request, env) {
     if (!uid) return redirect(signIn);
     const ready = Boolean(env.RAZORPAY_KEY_ID && env.RAZORPAY_KEY_SECRET);
     const mode = env.RAZORPAY_KEY_ID?.startsWith("rzp_test_") ? "test" : "live";
+    if (!env.DB && env.VERCEL_RUNTIME) {
+      return page(lang, "Your account", '<article><h2>You\u2019re signed in</h2><p>Course access is temporarily unavailable. You can still use the free exercises.</p><div class="actions"><a class="cta" href="/#practices">Explore free exercises</a><a href="/sign-out">Sign out</a></div></article>', write ? 503 : 200);
+    }
     const db = env.DB, get = () => db.prepare("SELECT * FROM enrolments WHERE owner=? AND mode=?").bind(uid, mode).first();
     let row = await get();
     if (path === "/account") return page(lang, t("Your account", "\u0906\u092A\u0915\u093E \u0916\u093E\u0924\u093E"), '<article class="accountPanel"><span class="eyebrow">' + t("Course access", "\u0915\u094B\u0930\u094D\u0938 \u0915\u0940 \u0938\u094D\u0925\u093F\u0924\u093F") + "</span><h2>" + (row?.paid ? t("Enrolled", "\u0928\u093E\u092E\u093E\u0902\u0915\u0928 \u092A\u0942\u0930\u093E") : t("Free account", "\u092E\u0941\u092B\u093C\u094D\u0924 \u0916\u093E\u0924\u093E")) + "</h2><p>" + (row?.paid ? t("Your 21-day course and completed exercises are saved to this account.", "\u0906\u092A\u0915\u093E 21 \u0926\u093F\u0928 \u0915\u093E \u0915\u094B\u0930\u094D\u0938 \u0914\u0930 \u092A\u0942\u0930\u0947 \u0915\u093F\u090F \u0905\u092D\u094D\u092F\u093E\u0938 \u0907\u0938\u0940 \u0916\u093E\u0924\u0947 \u092E\u0947\u0902 \u0938\u0939\u0947\u091C\u0947 \u0939\u0948\u0902\u0964") : t("You can use the free exercises any time.", "\u0906\u092A \u0915\u092D\u0940 \u092D\u0940 \u092E\u0941\u092B\u093C\u094D\u0924 \u0905\u092D\u094D\u092F\u093E\u0938 \u0915\u0930 \u0938\u0915\u0924\u0947 \u0939\u0948\u0902\u0964")) + '</p><div class="actions"><a class="cta" href="' + (row?.paid ? member : "/?lang=" + lang + "#practices") + '">' + (row?.paid ? t("Continue course", "\u0915\u094B\u0930\u094D\u0938 \u091C\u093E\u0930\u0940 \u0930\u0916\u0947\u0902") : t("Browse free exercises", "\u092E\u0941\u092B\u093C\u094D\u0924 \u0905\u092D\u094D\u092F\u093E\u0938 \u0926\u0947\u0916\u0947\u0902")) + '</a><a href="/sign-out?lang=' + lang + '">' + t("Sign out", "\u0938\u093E\u0907\u0928 \u0906\u0909\u091F") + "</a></div></article>");

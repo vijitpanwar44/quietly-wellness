@@ -1,8 +1,8 @@
-﻿import { createRemoteJWKSet, jwtVerify } from 'jose';
+import { createRemoteJWKSet, jwtVerify } from 'jose';
 
 const resolvers = new Map();
 export function clerkConfig(env) {
-  const key = env.CLERK_PUBLISHABLE_KEY;
+  const key = env.CLERK_PUBLISHABLE_KEY?.trim();
   if (!key) return null;
   if (!/^pk_(test|live)_[A-Za-z0-9+/=]+$/.test(key)) throw Error('Invalid Clerk key');
   const decoded = atob(key.split('_')[2]);

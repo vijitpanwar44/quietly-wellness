@@ -1,4 +1,4 @@
-﻿import worker from '../dist/server/index.js';
+import worker from '../dist/server/index.js';
 
 // Vercel does not inject a Workers D1 binding. Use D1's authenticated HTTPS API.
 function database(env) {
@@ -29,7 +29,7 @@ export default async function handler(req, res) {
   const headers = new Headers();
   for (const name of ['origin','cookie']) if (req.headers[name]) headers.set(name,req.headers[name]);
   const request = new Request(url,{method:req.method,headers});
-  const env = { CLERK_PUBLISHABLE_KEY: process.env.CLERK_PUBLISHABLE_KEY, RAZORPAY_KEY_ID: process.env.RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET: process.env.RAZORPAY_KEY_SECRET, DB:database(process.env), VERCEL_RUNTIME:true };
+  const env = { CLERK_PUBLISHABLE_KEY: process.env.CLERK_PUBLISHABLE_KEY, RAZORPAY_KEY_ID: process.env.RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET: process.env.RAZORPAY_KEY_SECRET, DB:process.env.CLOUDFLARE_ACCOUNT_ID && process.env.D1_DATABASE_ID && process.env.D1_API_TOKEN ? database(process.env) : null, VERCEL_RUNTIME:true };
   const response = await worker.fetch(request,env);
   for (const [key,value] of response.headers) res.setHeader(key,value);
   res.status(response.status).send(Buffer.from(await response.arrayBuffer()));
