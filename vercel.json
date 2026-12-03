@@ -1,0 +1,10 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "buildCommand": "npm run build",
+  "outputDirectory": "public",
+  "rewrites": [
+    {"source": "/", "destination": "/api/quietly?entry=home"},
+    {"source": "/:route(sign-in|sign-out|member|account|buy|complete)", "destination": "/api/quietly?entry=:route"}
+  ]
+}
