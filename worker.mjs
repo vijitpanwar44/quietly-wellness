@@ -1,10 +1,10 @@
 import { clerkConfig, verifiedOwner, cookie, clerkScript, safeMember } from './clerk.mjs';
-const PRICE = 29900;
-const PREVIOUS_PRICE = 49900;
+const PRICE = 39900;
+const ACCEPTED_PRICES = new Set([PRICE, 29900, 49900]);
 const headers = {'cache-control':'private, no-store','referrer-policy':'no-referrer','x-content-type-options':'nosniff'};
 function makePage(lang,title,body,status=200,position="",sessionScripts="",signedIn=false,authPage=false){
  const en=lang==='en', toggle=en?'hi':'en';
- return new Response('<!doctype html><html lang="'+lang+'"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Quietly · '+title+'</title><style>'+STYLE+'</style><header><a href="/?lang='+lang+'" class="brand"><i class="mark"></i>Quietly</a>'+(signedIn?'<a class="cta outline" href="/account?lang='+lang+'">'+(en?'Account':'खाता')+'</a>':'')+'</header><main class="member">'+(authPage?'<section class="authGrid"><div class="authCopy"><h1>'+title+'</h1><p>'+(en?'Sign in to continue to the ₹299 programme. Already enrolled? Your exercises will open automatically.':'अपने अभ्यास खोलें और जहाँ छोड़ा था वहीं से शुरू करें।')+'</p></div><div class="authBody">'+body+'</div></section>':'<a class="crumb" href="/?lang='+lang+'">'+(en?'Home':'होम')+'</a><h1>'+title+'</h1>'+body)+'</main>'+sessionScripts+'</html>',{status,headers:{...headers,'content-type':'text/html;charset=utf-8'}});
+ return new Response('<!doctype html><html lang="'+lang+'"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Quietly · '+title+'</title><style>'+STYLE+'</style><header><a href="/?lang='+lang+'" class="brand"><i class="mark"></i>Quietly</a>'+(signedIn?'<a class="cta outline" href="/account?lang='+lang+'">'+(en?'Account':'खाता')+'</a>':'')+'</header><main class="member">'+(authPage?'<section class="authGrid"><div class="authCopy"><h1>'+title+'</h1><p>'+(en?'Sign in to continue to the ₹399 programme. Already enrolled? Your exercises will open automatically.':'अपने अभ्यास खोलें और जहाँ छोड़ा था वहीं से शुरू करें।')+'</p></div><div class="authBody">'+body+'</div></section>':'<a class="crumb" href="/?lang='+lang+'">'+(en?'Home':'होम')+'</a><h1>'+title+'</h1>'+body)+'</main>'+sessionScripts+'</html>',{status,headers:{...headers,'content-type':'text/html;charset=utf-8'}});
 }
 const redirect=url=>new Response(null,{status:303,headers:{...headers,location:url}});
 async function razor(env,path,data){
@@ -74,20 +74,20 @@ export default {async fetch(request,env){
  catch(error){link=await findLink();if(!link)throw error}
  }
  if(link){
- if(link.reference_id!==row.reference||![PRICE,PREVIOUS_PRICE].includes(link.amount)||link.currency!=='INR')throw Error('payment mismatch');
+ if(link.reference_id!==row.reference||!ACCEPTED_PRICES.has(link.amount)||link.currency!=='INR')throw Error('payment mismatch');
  if(!row.link)await db.prepare('UPDATE enrolments SET link=? WHERE owner=? AND mode=? AND reference=?').bind(link.id,uid,mode,row.reference).run();
- if(link.amount===PREVIOUS_PRICE && link.status==='created' && path==='/buy'){link=await razor(env,'payment_links/'+encodeURIComponent(link.id)+'/cancel',{});if(link.status!=='cancelled')throw Error('retry payment status')}
+ if(link.amount!==PRICE && link.status==='created' && path==='/buy'){link=await razor(env,'payment_links/'+encodeURIComponent(link.id)+'/cancel',{});if(link.status!=='cancelled')throw Error('retry payment status')}
  if(link.status==='paid'&&link.amount_paid===link.amount){await db.prepare('UPDATE enrolments SET paid=1 WHERE owner=? AND mode=? AND reference=?').bind(uid,mode,row.reference).run();row=await get()}
- if(['expired','cancelled'].includes(link.status)){await db.prepare('UPDATE enrolments SET reference=?,link=NULL WHERE owner=? AND mode=? AND reference=? AND paid=0').bind(crypto.randomUUID(),uid,mode,row.reference).run();link=null}
+ if(['expired','cancelled'].includes(link.status)){await db.prepare('UPDATE enrolments SET reference=?,link=NULL WHERE owner=? AND mode=? AND reference=? AND paid=0').bind(crypto.randomUUID(),uid,mode,row.reference).run();link=null;if(path==='/buy')return new Response(null,{status:307,headers:{...headers,location:'/buy'}})}
  }}
  if(!row?.paid){
  if(path==='/complete')return new Response('Payment required',{status:402});
  if(path==='/buy' && link?.status==='created' && /^https:\/\//.test(link.short_url))return redirect(link.short_url);
  let message=ready?t('One payment unlocks all 21 practices on this account.','एक भुगतान से इस खाते में सभी 21 अभ्यास खुलेंगे।'):t('Checkout is currently unavailable. You can still use the free practices.','भुगतान अभी उपलब्ध नहीं है। मुफ़्त अभ्यास खुले हैं।');
- const purchaseButton='<button class="primary" type="submit" '+(ready?'':'disabled aria-describedby="checkout-status"')+'>Pay ₹299 &amp; unlock course</button>';
+ const purchaseButton='<button class="primary" type="submit" '+(ready?'':'disabled aria-describedby="checkout-status"')+'>Pay ₹399 &amp; unlock course</button>';
  const purchaseForm='<form method="post" action="/buy" id="purchase">'+purchaseButton+'</form>';
  const feedback='<script>const form=document.getElementById("purchase");form.addEventListener("submit",()=>{const button=form.querySelector("button");button.disabled=true;button.textContent="Opening secure checkout…";form.setAttribute("aria-busy","true")});window.addEventListener("pageshow",e=>{if(e.persisted)location.reload()})</script>';
- return page(lang,'Unlock your 21-day programme','<article class="purchasePanel"><span class="eyebrow">One-time purchase</span><h2>Intimacy, at ease</h2><p>Get all 21 guided exercises, solo alternatives to partner activities, and progress saved to your account.</p><p class="purchasePrice">₹299 <small>once</small></p>'+purchaseForm+'<p id="checkout-status" class="weak">'+(ready?'Secure checkout with Razorpay. Your course unlocks after payment is verified.':'Checkout is currently unavailable. No payment has been taken.')+'</p><a href="/#practices">Explore free exercises</a></article>'+(link?'<p>Already paid? <a href="/member">Check payment status</a></p>':'')+feedback);
+ return page(lang,'Unlock your 21-day programme','<article class="purchasePanel"><span class="eyebrow">One-time purchase</span><h2>Intimacy, at ease</h2><p>Get all 21 guided exercises, solo alternatives to partner activities, and progress saved to your account.</p><p class="purchasePrice">₹399 <small>once</small></p>'+purchaseForm+'<p id="checkout-status" class="weak">'+(ready?'Secure checkout with Razorpay. Your course unlocks after payment is verified.':'Checkout is currently unavailable. No payment has been taken.')+'</p><a href="/#practices">Explore free exercises</a></article>'+(link?'<p>Already paid? <a href="/member">Check payment status</a></p>':'')+feedback);
  }
  if(path==='/buy')return redirect(member);
  let day=Number(url.searchParams.get('day')||0);
