@@ -27,7 +27,8 @@ export function cookie(request,name) {
 }
 
 export function clerkScript(config) {
-  return '<script crossorigin="anonymous" data-clerk-publishable-key="'+config.key+'" src="'+config.issuer+'/npm/@clerk/clerk-js@5/dist/clerk.browser.js"></script>';
+  return '<script crossorigin="anonymous" src="'+config.issuer+'/npm/@clerk/ui@1/dist/ui.browser.js"></script>' +
+    '<script crossorigin="anonymous" data-clerk-publishable-key="'+config.key+'" src="'+config.issuer+'/npm/@clerk/clerk-js@6/dist/clerk.browser.js"></script>';
 }
 
 export function safeMember(url,fallback) {
